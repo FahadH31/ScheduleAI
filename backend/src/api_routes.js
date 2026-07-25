@@ -206,9 +206,16 @@ router.post("/api/openai", limiter, async (req, res) => {
   }
 
   // Get the current date/time/timezone.
-  var currentDate = new Date();
-  currentDate = date.format(currentDate, 'hh:mm A ddd, MMM DD YYYY');
-  var timeZone = req.header("User-TimeZone");
+  var timeZone = req.header("User-TimeZone") || "UTC";
+  var currentDate = new Date().toLocaleString("en-US", { 
+      timeZone: timeZone, 
+      weekday: 'short', 
+      month: 'short', 
+      day: '2-digit', 
+      year: 'numeric', 
+      hour: '2-digit', 
+      minute: '2-digit' 
+  });
 
   // Store upcoming events to provide in OpenAI call.
   const upcomingEvents = JSON.stringify(await getCalendarEvents(auth));

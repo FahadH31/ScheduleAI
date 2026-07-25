@@ -65,6 +65,14 @@ const Settings = (props) => {
                 <h1 className="hidden sm:flow-root sm:text-3xl font-semibold ml-1"> Settings </h1>
                 <div className="mt-6 flex flex-col ml-2 mr-2 w-full h-full">
                     
+                    {/* Logged in Account */}
+                    <div className="flex flex-col w-full mb-6">
+                        <label className="mb-1.5 text-sm font-medium text-gray-300">Logged in as</label>
+                        <div className="flex items-center w-full bg-gray-50 border border-[#dadce0] text-gray-500 px-4 py-2.5 text-sm font-medium rounded-full cursor-not-allowed shadow-sm truncate">
+                            {sessionStorage.getItem("email")}
+                        </div>
+                    </div>
+                    
                     {/* Timezone Settings Dropdown */}
                     <div className="flex flex-col w-full">
                         <label className="mb-1.5 text-sm font-medium text-gray-300">Time Zone</label>

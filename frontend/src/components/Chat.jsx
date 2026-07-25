@@ -223,8 +223,8 @@ const Chat = (props) => {
                 Clear Chat
             </button>
 
-            <div className="h-64 sm:h-auto mb-4 flex-grow bg-gray-800 p-5 rounded-lg shadow-lg border border-gray-700 overflow-y-auto custom-scrollbar relative">
-                <div className="space-y-3">
+            <div className="h-64 sm:h-auto mb-4 flex-grow bg-gray-800 p-3 pr-2 rounded-lg shadow-lg border border-gray-700 overflow-y-auto scrollbar scrollbar-thumb-gray-600 relative">
+                <div className="space-y-4">
                     {/* Welcome Bubble with Help Link */}
                     <div className="self-start max-w-md bg-gray-700 p-3 rounded-lg shadow-md">
                         <p className="text-sm font-semibold text-green-400">Calendar Assistant</p>
@@ -246,8 +246,8 @@ const Chat = (props) => {
 
                     {responses.length > 0 ? (
                         responses.map((response, index) => (
-                            <div key={index} className="flex flex-col space-y-2">
-                                <div className="self-end max-w-md bg-blue-500 text-white p-3 rounded-lg shadow-md mb-1">
+                            <div key={index} className="flex flex-col space-y-4">
+                                <div className="self-end max-w-md bg-blue-500 text-white p-3 rounded-lg shadow-md">
                                     <p>{response.user}</p>
                                 </div>
                                 <div className="self-start max-w-md bg-gray-700 p-3 rounded-lg shadow-md">
@@ -267,7 +267,7 @@ const Chat = (props) => {
                 <div ref={messagesEndRef} />
             </div>
 
-            <form onSubmit={handleSubmit} className="flex mt-1 mb-5">
+            <form onSubmit={handleSubmit} className="flex mt-1">
                 <textarea
                     className="w-[90%] p-3 rounded-lg bg-gray-700 text-white text-md resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 scrollbar-thin scrollbar-thumb-white"
                     placeholder="Type your message here..."
