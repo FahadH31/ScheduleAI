@@ -5,12 +5,12 @@ const Privacy = () => {
         <div className="min-h-screen bg-white p-10 sm:p-20 animate-fadeIn">
             <div className="max-w-4xl mx-auto text-left">
                 <h1 className="text-3xl font-bold text-gray-900 mb-2">Privacy Policy</h1>
-                <p className="text-sm text-gray-500 mb-6 font-medium">Last Updated: January 25, 2026</p>
+                <p className="text-sm text-gray-500 mb-6 font-medium">Last Updated: July 27, 2026</p>
                 
                 <section className="mb-8">
                     <h2 className="text-xl font-bold mb-3 text-gray-800">1. Information We Collect</h2>
                     <p className="text-gray-700 leading-relaxed">
-                        ScheduleAI collects your Google email address and authentication tokens to provide our service. We also access your Google Calendar data, specifically your upcoming events, to allow our AI to manage them on your behalf.
+                        ScheduleAI collects your Google email address and authentication tokens to provide our service. We also access your Google Calendar data, specifically your calendar events, to allow our AI to manage them on your behalf.
                     </p>
                 </section>
 
@@ -29,7 +29,14 @@ const Privacy = () => {
                 </section>
 
                 <section className="mb-8">
-                    <h2 className="text-xl font-bold mb-3 text-gray-800">4. Google Limited Use Disclosure</h2>
+                    <h2 className="text-xl font-bold mb-3 text-gray-800">4. Data Storage and Security</h2>
+                    <p className="text-gray-700 leading-relaxed">
+                        We minimize the data we store on our servers. We only store your chat history, Google email address, and encrypted authentication tokens. <strong>We do not store your Google Calendar events or any other Google account data.</strong> Calendar data is accessed in real-time when you make a request and is not saved to our database. You may request the deletion of your account and associated data at any time.
+                    </p>
+                </section>
+
+                <section className="mb-8">
+                    <h2 className="text-xl font-bold mb-3 text-gray-800">5. Google Limited Use Disclosure</h2>
                     <p className="text-gray-700 leading-relaxed">
                         ScheduleAI's use and transfer of information received from Google APIs to any other app will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy#limited-use" target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">Google API Services User Data Policy</a>, including the Limited Use requirements.
                     </p>

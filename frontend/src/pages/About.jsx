@@ -21,7 +21,7 @@ const About = () => {
                         By connecting your Google Calendar, our AI assistant interprets your intents to help you manage your time efficiently.
                     </p>
 
-                    <div className="flex flex-col space-y-2 mb-4">
+                    <div className="flex flex-col space-y-2 mb-8">
                         <Link to="/privacy" target="_blank" className="text-blue-600 hover:underline text-sm">Privacy Policy</Link>
                         <Link to="/terms" target="_blank" className="text-blue-600 hover:underline text-sm">Terms of Service</Link>
                     </div>

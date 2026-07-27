@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link } from "react-router-dom";
 import BackIcon from "../assets/icons/back.svg";
-import AboutIcon from "../assets//icons/help-circle-grey.svg"
+import AboutIcon from "../assets//icons/help-circle.svg"
 import DeleteDataButton from "../components/DeleteDataButton";
 
 const Settings = (props) => {
