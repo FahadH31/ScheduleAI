@@ -31,7 +31,7 @@ const Privacy = () => {
                 <section className="mb-8">
                     <h2 className="text-xl font-bold mb-3 text-gray-800">4. Data Storage and Security</h2>
                     <p className="text-gray-700 leading-relaxed">
-                        We minimize the data we store on our servers. We only store your chat history, Google email address, and encrypted authentication tokens. <strong>We do not store your Google Calendar events or any other Google account data.</strong> Calendar data is accessed in real-time when you make a request and is not saved to our database. You may request the deletion of your account and associated data at any time.
+                        We minimize the data we store on our servers. We only store your Google email address and encrypted authentication tokens. Your chat history is only temporarily held during your active session to provide context to the AI and is not permanently saved. <strong>We do not store your Google Calendar events or any other Google account data.</strong> Calendar data is accessed in real-time when you make a request and is not saved to our database. You may request the deletion of your account and associated data at any time.
                     </p>
                 </section>
 
