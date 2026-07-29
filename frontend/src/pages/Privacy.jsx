@@ -5,7 +5,7 @@ const Privacy = () => {
         <div className="min-h-screen bg-white p-10 sm:p-20 animate-fadeIn">
             <div className="max-w-4xl mx-auto text-left">
                 <h1 className="text-3xl font-bold text-gray-900 mb-2">Privacy Policy</h1>
-                <p className="text-sm text-gray-500 mb-6 font-medium">Last Updated: July 27, 2026</p>
+                <p className="text-sm text-gray-500 mb-6 font-medium">Last Updated: July 29, 2026</p>
                 
                 <section className="mb-8">
                     <h2 className="text-xl font-bold mb-3 text-gray-800">1. Information We Collect</h2>
@@ -30,8 +30,11 @@ const Privacy = () => {
 
                 <section className="mb-8">
                     <h2 className="text-xl font-bold mb-3 text-gray-800">4. Data Storage and Security</h2>
-                    <p className="text-gray-700 leading-relaxed">
+                    <p className="text-gray-700 leading-relaxed mb-3">
                         We minimize the data we store on our servers. We only store your Google email address and encrypted authentication tokens. Your chat history is only temporarily held during your active session to provide context to the AI and is not permanently saved. <strong>We do not store your Google Calendar events or any other Google account data.</strong> Calendar data is accessed in real-time when you make a request and is not saved to our database. You may request the deletion of your account and associated data at any time.
+                    </p>
+                    <p className="text-gray-700 leading-relaxed">
+                        All sensitive data, including authentication tokens, are encrypted both in transit (using HTTPS/TLS) and at rest (using industry-standard encryption protocols such as AES-256). We employ strict access controls, secure development practices, and continuous monitoring to ensure your data is protected against unauthorized access, disclosure, or alteration.
                     </p>
                 </section>
 

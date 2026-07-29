@@ -24,7 +24,8 @@ const GoogleLoginButton = () => {
     },
     access_type: "offline",
     flow: "auth-code",
-    scope: "https://www.googleapis.com/auth/calendar",
+    prompt: "", // Overrides default 'consent' prompt to reduce clicks for returning users
+    scope: "https://www.googleapis.com/auth/calendar.events",
     onError: () => {
       console.log("Login Failed");
     },
