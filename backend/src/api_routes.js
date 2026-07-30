@@ -207,7 +207,8 @@ router.post("/api/openai", limiter, async (req, res) => {
 
   // Get the current date/time/timezone.
   var timeZone = req.header("User-TimeZone") || "UTC";
-  var currentDate = new Date().toLocaleString("en-US", { 
+  var baseDate = new Date();
+  var currentDate = baseDate.toLocaleString("en-US", { 
       timeZone: timeZone, 
       weekday: 'short', 
       month: 'short', 
@@ -216,6 +217,14 @@ router.post("/api/openai", limiter, async (req, res) => {
       hour: '2-digit', 
       minute: '2-digit' 
   });
+
+  // Generate reference for the next 7 days in the user's timezone to help LLM resolve relative dates
+  let upcomingDaysRef = "Reference for the upcoming 7 days:\n";
+  for (let i = 0; i < 7; i++) {
+    let d = new Date(baseDate.getTime() + i * 24 * 60 * 60 * 1000);
+    let dateStr = d.toLocaleDateString("en-US", { timeZone: timeZone, weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    upcomingDaysRef += `            - ${dateStr}${i === 0 ? " (Today)" : ""}\n`;
+  }
 
   // Store upcoming events to provide in OpenAI call.
   const upcomingEvents = JSON.stringify(await getCalendarEvents(auth));
@@ -241,6 +250,7 @@ router.post("/api/openai", limiter, async (req, res) => {
             If no tool is needed, respond with text that states so. Following is data you can use to guide your tool calls: 
             - The current date/time is ${currentDate}.
             - The user's timezone is ${timeZone}
+            - ${upcomingDaysRef}
             - Information on the user's upcoming schedule: ${upcomingEvents}. ONLY use this data to obtain the event ID for 'updateEvent' or 'deleteEvent' tool calls. 
             Notes: 
             - Event IDs may change after an 'undo' action. Always use the most recent IDs provided in the 'upcomingEvents' list or the latest tool response for the current turn; never reuse IDs from earlier in the conversation history.
@@ -248,6 +258,7 @@ router.post("/api/openai", limiter, async (req, res) => {
             - Never call "undoPrompt" more than once per user prompt/turn.
             - You can only update or delete events that are present in the provided upcoming schedule list. 
             - If the user asks to modify/delete an event that occurred more than a week ago, politely inform them that it is over a week old and you do not have access to it. Do not reference internal mechanisms such as the 'upcoming events list'.
+            - When a user requests to schedule an event on a specific day of the week, you MUST schedule it for the immediate upcoming occurrence of that day (i.e., within the next 7 days from the current date), unless they explicitly use the word 'next' (like 'next week').
             `
           },
           ...req.session.conversationHistory
@@ -304,6 +315,7 @@ router.post("/api/openai", limiter, async (req, res) => {
           Don't ask for another prompt from the user if the action has been performed successfully. You can schedule overlapping events without issue.
           - The current date/time is ${currentDate}.
           - The user's timezone is ${timeZone}
+          - ${upcomingDaysRef}
           - Information on the user's upcoming schedule: ${upcomingEvents}. 
           - Only refer to this information if needed per the user's request. Never provide the user with their upcoming schedule data or event URLs directly in the chat.`
       },
