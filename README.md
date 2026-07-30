@@ -1,2 +1,2 @@
-A web-based, AI-assisted, Google Calendar manager that schedules, updates, and optimizes events for users based on natural language interaction. 
-Built with the MERN stack, OpenAI API, and Google APIs. Deployment coming soon!
+### [**Link to Website**](https://schedule-ai.ca/)<br>
+An AI-powered Google Calendar manager that can schedule, update, optimize, and delete events for users via natural language interaction. 
