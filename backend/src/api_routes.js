@@ -252,13 +252,13 @@ router.post("/api/openai", limiter, async (req, res) => {
             - The current date/time is ${currentDate}.
             - The user's timezone is ${timeZone}
             - ${upcomingDaysRef}
-            - Information on the user's schedule: ${userEvents}. ONLY use this data to obtain the event ID for 'updateEvent' or 'deleteEvent' tool calls. 
+            - Following is the list of all the user's events: ${userEvents}. ONLY use this data to obtain the event ID for 'updateEvent' or 'deleteEvent' tool calls. 
             Notes: 
             - Event IDs may change after an 'undo' action. Always use the most recent IDs provided in the 'userEvents' list or the latest tool response for the current turn; never reuse IDs from earlier in the conversation history.
             - Never use 'updateEvent' for NEW scheduling requests. It should only be used when the user explicitly asks to modify an existing event.
             - Never call "undoPrompt" more than once per user prompt/turn.
             - You can only update or delete events that are present in the provided schedule list. 
-            - If the user asks to modify/delete an event that occurred more than 31 days ago (will not be visible to you in the user's schedule list), politely inform them that it is over a month old and you do not have access to it.
+            - If the user asks to modify/delete an event that occurred more than 31 days ago, politely inform them that it is over a month old and you do not have access to it. Never say this for events that you are actually able to see in the user's events list.
             - When a user requests to schedule an event on a specific day of the week, you MUST schedule it for the immediate upcoming occurrence of that day (i.e., within the next 7 days from the current date), unless they explicitly use the word 'next' (like 'next week').
             `
           },
