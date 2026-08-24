@@ -1,5 +1,5 @@
 const { google } = require('googleapis');
-const { VISIBLE_UPCOMING_EVENTS } = require('./constants');
+const { VISIBLE_EVENTS } = require('./constants');
 
 // Function router
 async function callFunction(auth, name, args, undoStack) {
@@ -17,12 +17,12 @@ async function callFunction(auth, name, args, undoStack) {
   }
 }
 
-// Function to get the user's upcoming events
+// Function to get the user's events
 async function getCalendarEvents(auth) {
   const calendar = google.calendar({ version: 'v3', auth });
 
-  // Get the date one week ago, time set to midnight 
-  // (this is so the AI can view all events from the past week and onwards)
+  // Get the date one month ago, time set to midnight 
+  // (this is so the AI can view all events from the past month and onwards)
   const date = new Date()
   date.setHours(0)
   date.setMinutes(0)
@@ -30,13 +30,13 @@ async function getCalendarEvents(auth) {
   date.setMilliseconds(0)
 
   const currentDate = date.getDate()
-  date.setDate(currentDate - 7) // set date to last week
+  date.setDate(currentDate - 31) // set date to last month
 
   try {
     const response = await calendar.events.list({
       calendarId: 'primary',
       timeMin: date.toISOString(),
-      maxResults: VISIBLE_UPCOMING_EVENTS,
+      maxResults: VISIBLE_EVENTS,
       singleEvents: true,
       orderBy: 'startTime',
     });
@@ -44,7 +44,7 @@ async function getCalendarEvents(auth) {
     const events = response.data.items;
 
     if (!events.length) {
-      console.log('No upcoming events found.');
+      console.log('No events found.');
       return [];
     }
 
@@ -193,7 +193,11 @@ async function getEventsList(auth, timeMin, timeMax) {
       maxResults: 250,
     });
     const items = response.data.items || [];
-    return items.filter(event => event.status !== 'cancelled');
+    const defaultReminders = response.data.defaultReminders || [];
+    return {
+      events: items.filter(event => event.status !== 'cancelled'),
+      defaultReminders: defaultReminders
+    };
   } catch (error) {
     console.error('Error fetching calendar events list:', error);
     throw error;

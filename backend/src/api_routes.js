@@ -5,7 +5,7 @@ const date = require('date-and-time');
 const { openaiClient, oAuthInitializer, getAuthorizedClient } = require('./authentication');
 const { callFunction, getCalendarEvents, getEventsList } = require('./calendar_functions');
 const { saveRefreshToken, getRefreshToken, deleteUserData } = require('./db');
-const { CONVERSATION_HISTORY_LENGTH, TOOLS } = require('./constants');
+const { CONVERSATION_HISTORY_LENGTH, TOOLS, LOGIC_MODEL, RESPONSE_MODEL } = require('./constants');
 
 const router = express.Router();
 
@@ -145,11 +145,11 @@ router.get("/api/calendar-events", async (req, res) => {
         if (err) console.error("Session save error during token refresh:", err);
       });
     });
-    const events = await getEventsList(auth, timeMin, timeMax);
+    const { events, defaultReminders } = await getEventsList(auth, timeMin, timeMax);
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
     res.setHeader("Pragma", "no-cache");
     res.setHeader("Expires", "0");
-    res.json({ success: true, events });
+    res.json({ success: true, events, defaultReminders });
   } catch (error) {
     console.error("Error in calendar-events route:", error.message);
     res.status(500).json({ success: false, error: error.message });
@@ -226,8 +226,8 @@ router.post("/api/openai", limiter, async (req, res) => {
     upcomingDaysRef += `            - ${dateStr}${i === 0 ? " (Today)" : ""}\n`;
   }
 
-  // Store upcoming events to provide in OpenAI call.
-  const upcomingEvents = JSON.stringify(await getCalendarEvents(auth));
+  // Store user events to provide in OpenAI call.
+  const userEvents = JSON.stringify(await getCalendarEvents(auth));
 
   let allPromptUndos = [];
   let hasToolCalls = true;
@@ -238,26 +238,27 @@ router.post("/api/openai", limiter, async (req, res) => {
     while (hasToolCalls && loopCount < maxLoops) {
       // AI call to select the tool to use.
       const toolSelectionCompletion = await openaiClient.chat.completions.create({
-        model: "gpt-4o-mini",
+        model: LOGIC_MODEL,
         messages: [
           {
             role: "system",
             content: `
             You are a logic engine used to help a user interact (create/update/delete events) with their Google Calendar. 
-            Your only goal is to use the provided tools to fulfill the user's latest message. 
+            Your primary goal is to use the provided tools to fulfill the user's latest message. 
             For create requests, fill details intelligently as you deem suitable. DO NOT ask the user for missing details unless absolutely necessary; instead, make reasonable assumptions (e.g., default 1-hour duration, use their local timezone).
             For travel/flights, DO NOT attempt to calculate the exact flight duration or destination timezones. Instead, simply schedule a short event (e.g., 1 hour) marking the departure time in the user's local timezone.
-            If no tool is needed, respond with text that states so. Following is data you can use to guide your tool calls: 
+            If no tool is needed (e.g. the user asks a question, requests information, or asks for an explanation of how Google Calendar features work), respond with a clear, detailed, and helpful answer. 
+            Following is data you can use to guide your tool calls: 
             - The current date/time is ${currentDate}.
             - The user's timezone is ${timeZone}
             - ${upcomingDaysRef}
-            - Information on the user's upcoming schedule: ${upcomingEvents}. ONLY use this data to obtain the event ID for 'updateEvent' or 'deleteEvent' tool calls. 
+            - Information on the user's schedule: ${userEvents}. ONLY use this data to obtain the event ID for 'updateEvent' or 'deleteEvent' tool calls. 
             Notes: 
-            - Event IDs may change after an 'undo' action. Always use the most recent IDs provided in the 'upcomingEvents' list or the latest tool response for the current turn; never reuse IDs from earlier in the conversation history.
+            - Event IDs may change after an 'undo' action. Always use the most recent IDs provided in the 'userEvents' list or the latest tool response for the current turn; never reuse IDs from earlier in the conversation history.
             - Never use 'updateEvent' for NEW scheduling requests. It should only be used when the user explicitly asks to modify an existing event.
             - Never call "undoPrompt" more than once per user prompt/turn.
-            - You can only update or delete events that are present in the provided upcoming schedule list. 
-            - If the user asks to modify/delete an event that occurred more than a week ago, politely inform them that it is over a week old and you do not have access to it. Do not reference internal mechanisms such as the 'upcoming events list'.
+            - You can only update or delete events that are present in the provided schedule list. 
+            - If the user asks to modify/delete an event that occurred more than 31 days ago (will not be visible to you in the user's schedule list), politely inform them that it is over a month old and you do not have access to it.
             - When a user requests to schedule an event on a specific day of the week, you MUST schedule it for the immediate upcoming occurrence of that day (i.e., within the next 7 days from the current date), unless they explicitly use the word 'next' (like 'next week').
             `
           },
@@ -309,14 +310,16 @@ router.post("/api/openai", limiter, async (req, res) => {
         role: "system",
         content: ` 
           You are an assistant that handles the in-chat conversation with the user using this service to interact with their Google Calendar. 
-          Please provide a concise, friendly response that matches with the result of the function(s) called. 
-          Respond as if you just executed the function(s) yourself. Base your response on the most recent tool call(s) or the assistant's latest message. Ignore any errors from previous conversational turns. If an error occurred, respond accordingly.
+          Your role is twofold:
+          1. When calendar tool actions were performed (create/update/delete/undo), provide a concise, friendly response matching the result of the function(s) called as if you executed them yourself.
+          2. When no tool action was needed (e.g. the user asked a general schedule-related question, requested information, or asked for an explanation of a Google Calendar feature), act as a knowledgeable Google Calendar expert and answer their question directly, thoroughly, and helpfully.
+          Base your response on the most recent tool call(s) or the assistant's latest message. Ignore any errors from previous conversational turns. If an error occurred, respond accordingly.
           If an "undoPrompt" tool call fails because there is "Nothing to undo", politely explain to the user that there is nothing to undo - you can only undo the single most recent command, and you cannot go further back in history.
           Don't ask for another prompt from the user if the action has been performed successfully. You can schedule overlapping events without issue.
           - The current date/time is ${currentDate}.
           - The user's timezone is ${timeZone}
           - ${upcomingDaysRef}
-          - Information on the user's upcoming schedule: ${upcomingEvents}. 
+          - Information on the user's schedule: ${userEvents}. 
           - Only refer to this information if needed per the user's request. Never provide the user with their upcoming schedule data or event URLs directly in the chat.`
       },
       ...req.session.conversationHistory
@@ -331,7 +334,7 @@ router.post("/api/openai", limiter, async (req, res) => {
 
     // AI call for in-chat response after function called + completed  
     const userResponseCompletion = await openaiClient.chat.completions.create({
-      model: "gpt-4o-mini",
+      model: RESPONSE_MODEL,
       messages: messagesForUserResponse,
       stream: true,
       max_completion_tokens: 500,

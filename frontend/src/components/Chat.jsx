@@ -156,7 +156,7 @@ const Chat = (props) => {
                                     <ul className="space-y-3">
                                         <li className="text-sm text-gray-300">
                                             <span className="font-medium text-white">Event Visibility:</span>
-                                            <span className="text-gray-400 block mt-1">I can see up to 30 of your closest upcoming events to assist with updates and deletions. I am unable to view, modify, or delete events that occurred more than a week ago.</span>
+                                            <span className="text-gray-400 block mt-1">I can see up to 30 of your nearest events to assist with updates and deletions. I am unable to view, modify, or delete events that occurred more than a week ago.</span>
                                         </li>
                                         <li className="text-sm text-gray-300">
                                             <span className="font-medium text-white">Context Memory:</span>

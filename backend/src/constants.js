@@ -1,8 +1,8 @@
 // Conversation length stored and passed in OpenAI calls (including system and tool messages)
 CONVERSATION_HISTORY_LENGTH = 20
 
-// Number of existing upcoming events the AI can see (for update/delete functionality) 
-VISIBLE_UPCOMING_EVENTS = 30
+// Number of existing calendar events the AI can see (for update/delete functionality) 
+VISIBLE_EVENTS = 30
 
 // Schemas for OpenAI tools
 TOOLS = [
@@ -265,8 +265,13 @@ TOOLS = [
     }
 ]
 
+const LOGIC_MODEL = process.env.LOGIC_MODEL || "gpt-4o";
+const RESPONSE_MODEL = process.env.RESPONSE_MODEL || "gpt-4o-mini";
+
 module.exports = {
     CONVERSATION_HISTORY_LENGTH,
-    VISIBLE_UPCOMING_EVENTS,
+    VISIBLE_EVENTS,
     TOOLS,
+    LOGIC_MODEL,
+    RESPONSE_MODEL,
 }

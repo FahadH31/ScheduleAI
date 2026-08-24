@@ -214,6 +214,7 @@ const CustomCalendar = (props) => {
   
   const [currentDate, setCurrentDate] = useState(() => moment().tz(timeZone));
   const [events, setEvents] = useState([]);
+  const [defaultReminders, setDefaultReminders] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [dateRange, setDateRange] = useState({ start: null, end: null });
@@ -283,6 +284,9 @@ const CustomCalendar = (props) => {
       const data = await response.json();
       
       if (data.success) {
+        if (data.defaultReminders) {
+          setDefaultReminders(data.defaultReminders);
+        }
         const mapped = data.events
           .filter(event => event.status !== 'cancelled' && event.start)
           .map(event => ({
@@ -973,7 +977,23 @@ const CustomCalendar = (props) => {
                       </div>
                       <div>
                         {selectedEvent.reminders.useDefault ? (
-                          <div>Default notifications</div>
+                          defaultReminders.length > 0 ? (
+                            defaultReminders.map((reminder, idx) => {
+                              const time = reminder.minutes >= 1440 
+                                ? `${reminder.minutes / 1440} day(s)` 
+                                : reminder.minutes >= 60 
+                                  ? `${reminder.minutes / 60} hour(s)` 
+                                  : `${reminder.minutes} minute(s)`;
+                              const method = reminder.method === 'email' ? 'Email' : 'Notification';
+                              return (
+                                <div key={idx}>
+                                  {method} • {time} before
+                                </div>
+                              );
+                            })
+                          ) : (
+                            <div>Default notifications</div>
+                          )
                         ) : (
                           selectedEvent.reminders.overrides.map((reminder, idx) => {
                             const time = reminder.minutes >= 1440 
