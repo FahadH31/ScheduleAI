@@ -16,6 +16,10 @@ app.use(cors({
   exposedHeaders: ['Calendar-Action']
 }));
 
+app.get(['/', '/health'], (req, res) => {
+  res.status(200).send('OK');
+});
+
 app.use(session({
   secret: process.env.SESSION_SECRET,
   store: MongoStore.create({
